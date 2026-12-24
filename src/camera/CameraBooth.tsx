@@ -5,7 +5,7 @@ import { editions, editionIndex } from '../strip/editions'
 import { Camera, RefreshCw, SwitchCamera, SlidersHorizontal } from 'lucide-react'
 import { Settings } from '../booth/Settings'
 import { InvitationPanel } from '../invitations/InvitationPanel'
-import { enabled } from '../invitations/client'
+import type { PairInvite } from '../invitations/client'
 import { captureCount } from '../strip/layouts'
 import { LayoutPicker } from '../strip/LayoutPicker'
 import { defaults, type Design } from '../strip/photostripComposer'
@@ -48,15 +48,15 @@ function LeaveWarning({ dirty }: { dirty: boolean }) {
   )
 }
 
-type Props = { session: Session; update: (s: Session) => void }
+type Props = { session: Session; update: (s: Session) => void; pairInvite?: PairInvite }
 
-export function CameraBooth({ session, update }: Props) {
+export function CameraBooth({ session, update, pairInvite }: Props) {
   // Retakes keep the original session size even after choosing a smaller print.
-  const [count, setCount] = useState(captureCount(defaults.layout))
-  const first = useCaptureSession(session, count)
+  const [design, setDesign] = useState<Design>(() => pairInvite ? { ...defaults, layout: pairInvite.layout } : defaults)
+  const [count, setCount] = useState<1 | 3 | 4>(() => captureCount(pairInvite?.layout ?? defaults.layout))
+  const first = useCaptureSession(session, count, pairInvite?.photos)
   const second = useCaptureSession(session, count)
-  const [invited, setInvited] = useState(false)
-  const [design, setDesign] = useState(defaults)
+  const [invited, setInvited] = useState(Boolean(pairInvite))
   const pair = session.mode === 'together'
   const finished = first.phase === 'reviewing' && (!pair || second.phase === 'reviewing')
   const handoff = pair && first.phase === 'reviewing' && !invited
@@ -81,14 +81,18 @@ export function CameraBooth({ session, update }: Props) {
         : handoff ? (
           <section className="handoff wrap">
             <PhotoStrip design={design} session={session} captures={first.photos.flatMap(url => [url, ''])} />
-            <div>
-              <p className="note">Together Apart · One device</p>
+            <div className="handoff-card">
+              <p className="note">Together Apart</p>
               <h1 ref={inviteTitle} tabIndex={-1} className="heading">Your turn is done.</h1>
-              <p>Pass this device to person 2. Keep this tab open so your photos stay together.</p>
-              <button className="action" onClick={() => setInvited(true)}>Start person 2’s turn</button>
-              <p>Choose a photo to retake it.</p>
-              <Retakes photos={first.photos} retake={first.retake} />
-              {enabled && <InvitationPanel session={session} />}
+              <InvitationPanel session={session} layout={design.layout} photos={first.photos} />
+              <div className="handoff-secondary">
+                <p>Or pass this device to person 2:</p>
+                <button className="outline-link" onClick={() => setInvited(true)}>Start person 2’s turn here</button>
+              </div>
+              <div className="handoff-retake">
+                <p>Choose a photo to retake it.</p>
+                <Retakes photos={first.photos} retake={first.retake} />
+              </div>
             </div>
           </section>
         ) : <CameraTurn key={turnTwo ? 'second' : 'first'} session={session} update={update}

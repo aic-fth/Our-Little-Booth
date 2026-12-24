@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { PGlite } from '@electric-sql/pglite'
 
-test('private invitation lifecycle and privileges', async t => {
+async function setupDatabase(t, includePairMigration = false) {
   const db = new PGlite()
   t.after(() => db.close())
   const host = randomUUID(), guest = randomUUID(), other = randomUUID()
@@ -19,9 +19,17 @@ test('private invitation lifecycle and privileges', async t => {
     insert into auth.users values ('${host}'), ('${guest}'), ('${other}');
   `)
   await db.exec(await readFile(new URL('../supabase/migrations/202612140001_private_invitations.sql', import.meta.url), 'utf8'))
+  if (includePairMigration) {
+    await db.exec(await readFile(new URL('../supabase/migrations/202612240001_together_apart_links.sql', import.meta.url), 'utf8'))
+  }
   const value = async (sql, args = []) => (await db.query(sql, args)).rows[0].v
   const login = async id => db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`)
   const token = () => randomBytes(32).toString('hex')
+  return { db, host, guest, other, value, login, token }
+}
+
+test('private invitation lifecycle and privileges', async t => {
+  const { db, host, guest, other, value, login, token } = await setupDatabase(t, true)
   const create = (secret, time = 5) => value("select public.create_booth_invite($1,$2,'Freestyle') v",
     [createHash('sha256').update(secret).digest('hex'), time])
   const claim = secret => value('select public.accept_booth_invite($1) v', [secret])
@@ -59,4 +67,55 @@ test('private invitation lifecycle and privileges', async t => {
   assert.equal(await status(old.id), 'unavailable')
   for (let i = 0; i < 10; i++) await create(token())
   await assert.rejects(create(token()), /limit reached/)
+})
+
+test('pair invitation with photos lifecycle and validation', async t => {
+  const { db, host, guest, other, value, login, token } = await setupDatabase(t, true)
+  const hash = secret => createHash('sha256').update(secret).digest('hex')
+  const seq = ['Freestyle', 'Freestyle', 'Freestyle', 'Freestyle']
+  const sample = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
+  const createPair = (secret, layout, photos, filter = 'Original', reveal = 'Partner Preview') => value(
+    `select public.create_pair_invite($1,$2,$3,$4,$5,$6,$7::jsonb,$8::jsonb) v`,
+    [hash(secret), 5, 'Freestyle', layout, filter, reveal, JSON.stringify(seq), JSON.stringify(photos)],
+  )
+  const claim = secret => value('select public.accept_booth_invite($1) v', [secret])
+  const status = (id, revoke = false) => value('select public.manage_booth_invite($1,$2) v', [id, revoke])
+
+  await db.exec('set role anon')
+  await assert.rejects(createPair(token(), 'Polaroid', [sample]), /permission denied/)
+
+  await login(host)
+  await assert.rejects(createPair(token(), 'Polaroid', [sample, sample]), /Invalid photo count/)
+  await assert.rejects(createPair(token(), 'Strip', [sample]), /Invalid photo count/)
+  await assert.rejects(createPair(token(), 'Polaroid', ['https://evil.example/x.jpg']), /Invalid photo format/)
+  await assert.rejects(createPair(token(), 'Polaroid', [sample], 'UnknownFilter'), /check constraint/)
+  await assert.rejects(createPair(token(), 'BadLayout', [sample, sample, sample, sample]), /check constraint/)
+
+  const secret = token()
+  const { id } = await createPair(secret, 'Strip', [sample, sample, sample, sample], 'Vintage Film', 'Surprise Reveal')
+  assert.equal(await status(id), 'pending')
+  assert.equal(await claim(secret), null)
+
+  await login(guest)
+  const claimed = await claim(secret)
+  assert.deepEqual(claimed, {
+    id,
+    countdown: 5,
+    pose: 'Freestyle',
+    layout: 'Strip',
+    filter: 'Vintage Film',
+    reveal: 'Surprise Reveal',
+    sequence: seq,
+    photos: [sample, sample, sample, sample],
+  })
+
+  await login(other)
+  assert.equal(await claim(secret), null)
+
+  await login(host)
+  assert.equal(await status(id), 'accepted')
+  assert.equal(await status(id, true), 'revoked')
+
+  await login(guest)
+  assert.equal(await claim(secret), null)
 })

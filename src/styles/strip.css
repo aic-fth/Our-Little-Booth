@@ -18,7 +18,7 @@
   max-width: 96vw;
   max-height: 94dvh;
   border-radius: 1rem;
-  background: #f1ecea;
+  background: #ffffff;
 }
 html:has(.large-print[open]) { overflow: hidden; }
 .preview-actions { display: flex; justify-content: space-between; gap: 1rem; }

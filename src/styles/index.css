@@ -17,7 +17,8 @@
   --shadow-print: 0 2px 4px #0001, 4px 14px 28px #0002;
 }
 @layer base {
-  body { background: white; color: var(--color-charcoal); accent-color: black; }
+  :root { --cream: #ffffff; }
+  body { background: var(--cream); color: var(--color-charcoal); accent-color: black; }
   button, select, summary { cursor: pointer; }
   button, a, select, summary { touch-action: manipulation; }
   :focus-visible { outline: 2px solid black; outline-offset: 4px; }
@@ -29,7 +30,7 @@
 }
 @layer components {
   .wrap { width: min(89%, 80rem); margin-inline: auto; }
-  .landing-footer { background: var(--paper, white); border-top: 1px solid #201d1d20; }
+  .landing-footer { background: var(--cream); border-top: 1px solid #201d1d20; }
   .landing-footer .wrap { padding-block: .75rem; flex-wrap: wrap; }
   .landing-footer small { font: 1.05rem var(--font-display); }
   .landing-footer a { padding-block: .75rem; font-size: .875rem; }

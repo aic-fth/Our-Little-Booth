@@ -31,8 +31,9 @@ const individual = ['Smile', 'Peace', 'Wink', 'Look up', 'Laugh', 'Wave'] as con
 export const styles = ['Freestyle', 'Surprise Me', 'Match My Pose', 'Complete My Pose'] as const
 export const reveals = ['Partner Preview', 'Surprise Reveal'] as const
 export const times = [3, 5, 10] as const
-type Prompt = keyof typeof prompts
-type Sequence = [Prompt, Prompt, Prompt, Prompt]
+export type Prompt = keyof typeof prompts
+export type Sequence = [Prompt, Prompt, Prompt, Prompt]
+export type Filter = keyof typeof filters
 type Shared = {
   filter: keyof typeof filters
   music: 'No Music' | 'Piano'

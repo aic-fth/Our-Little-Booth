@@ -4,9 +4,9 @@ import { ArrowLeft, Camera, Mail, SlidersHorizontal } from 'lucide-react'
 import { christmas, Decor } from '../components/Christmas'
 
 const privacyNotes = [
-  { Icon: Camera, title: 'Your photos', text: 'The booth keeps photos in this tab and never uploads them. Download any photos you want to keep before you refresh or leave the booth.' },
+  { Icon: Camera, title: 'Your photos', text: 'Solo and same-device photos stay in this tab. When you create a Together Apart share link, your photos are stored temporarily in Supabase for up to 24 hours so person 2 can finish the strip.' },
   { Icon: SlidersHorizontal, title: 'Your settings', text: 'Your browser remembers your filter and timer in this tab, even when you refresh.' },
-  { Icon: Mail, title: 'Private invitations', text: 'When you create or accept an invitation, Supabase stores anonymous IDs, pose style, countdown and invitation status. The link expires after 24 hours and never shares your photos.' },
+  { Icon: Mail, title: 'Private invitations', text: 'When you create or accept a Together Apart link, Supabase stores anonymous IDs, pose settings, countdown, layout, and person 1’s photos for up to 24 hours. Anyone with the link can claim the guest spot first.' },
 ]
 
 function PrivacyPage() {

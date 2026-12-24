@@ -19,15 +19,15 @@ function wait(ms: number, signal: AbortSignal) {
   })
 }
 
-export function useCaptureSession(session: Session, count: 1 | 3 | 4) {
+export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: string[]) {
   const video = useRef<HTMLVideoElement>(null)
   const stream = useRef<MediaStream | null>(null)
   const operation = useRef<AbortController | null>(null)
   const audio = useRef<AudioContext | null>(null)
   const running = useRef(false)
   const urls = useRef(new Set<string>())
-  const [phase, setPhase] = useState<Phase>('initial')
-  const [photos, setPhotos] = useState<string[]>([])
+  const [phase, setPhase] = useState<Phase>(preset?.length ? 'reviewing' : 'initial')
+  const [photos, setPhotos] = useState<string[]>(() => preset ?? [])
   const [originals, setOriginals] = useState<string[]>([])
   const [frame, setFrame] = useState(0)
   const [single, setSingle] = useState(false)

@@ -16,7 +16,7 @@ import { PhotostripEditor } from '../strip/PhotostripEditor'
 import { useCaptureSession } from './useCaptureSession'
 import { PoseOverlay } from './PoseOverlay'
 import '../styles/camera.css'
-import { christmas, Decor } from '../components/Christmas'
+import { christmas, Decor, WinterEdges } from '../components/Christmas'
 import '../styles/winter-room.css'
 
 function LeaveWarning({ dirty }: { dirty: boolean }) {
@@ -76,6 +76,13 @@ export function CameraBooth({ session, update, pairInvite }: Props) {
 
   return (
     <>
+      {christmas && <div className="booth-decor" aria-hidden="true">
+        <WinterEdges />
+        <Decor kind="trees" />
+        <Decor kind="gifts" />
+        <Decor kind="trees" />
+        <Decor kind="snowman" />
+      </div>}
       <LeaveWarning dirty={first.dirty || second.dirty} />
       {finished ? <PhotostripEditor pair={pair} photos={combined} retake={retake} design={design} setDesign={setDesign} />
         : handoff ? (

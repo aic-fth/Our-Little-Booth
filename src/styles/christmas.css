@@ -40,7 +40,7 @@
 .winter-edges .pine:first-child { width: min(25vw, 25rem); top: min(24vw,23rem); left: 0; transform: translateX(-72%) rotate(-82deg); }
 .winter-edges .pine:nth-child(2) { width: min(16vw, 16rem); top: -2vw; right: -4vw; rotate: -16deg; z-index: 1; }
 .winter-edges .bow { width: min(7vw,7rem); top: 1vw; right: 0; rotate: -25deg; z-index: 1; }
-.winter-edges svg { position: absolute; color: white; opacity: .75; }
+.winter-edges svg { position: absolute; color: #b7bec6; opacity: .55; }
 .winter-edges .pine:first-child::after {
   content: '';
   position: absolute;
@@ -258,6 +258,17 @@
 .privacy-page > a:hover { background: #443b39; }
 
 /* Review and leave confirmation */
+main:has(.booth-decor) { position: relative; isolation: isolate; overflow: clip; }
+.booth-decor { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.booth-decor .winter-edges :is(.pine:first-child, .pine:nth-child(2)) { opacity: .8; }
+.booth-decor > .holiday-art { bottom: -1rem; }
+.booth-decor > .trees { width: min(15vw, 14rem); left: -2.5rem; opacity: .55; }
+.booth-decor > .gifts { width: min(7.5vw, 7rem); left: min(6.5vw, 6.5rem); bottom: -.25rem; rotate: -6deg; opacity: .85; }
+.booth-decor > .trees ~ .trees { width: min(13vw, 12.5rem); left: auto; right: -2rem; opacity: .5; }
+.booth-decor > .snowman { width: min(8.5vw, 8rem); right: min(6.5vw, 6.5rem); bottom: -.25rem; rotate: 5deg; opacity: .85; }
+@media (max-width: 47.99rem) {
+  .booth-decor > .holiday-art { display: none; }
+}
 .holiday-site:has(.studio) {
   display: flow-root;
   min-height: 100svh;

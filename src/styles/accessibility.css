@@ -1,0 +1,66 @@
+.cover-start .mode-links a {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  row-gap: .2rem;
+  padding-block: .8rem;
+  min-width: 0;
+}
+.mode-links small { width: 100%; text-align: center; font-size: .8rem; font-weight: 500; }
+body :is(button, a, summary, select, input):focus-visible {
+  outline: 3px solid #161316;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px white;
+}
+body :is(summary, .page-turn button, .guide-toggle, .edition-tabs button, .save-file button, .setting-choices label, .layout-picker label) {
+  min-height: 44px;
+  min-width: 44px;
+}
+body :is(.cover-start .edition-tabs button[aria-pressed=true], label:has(input[type=radio]:checked), nav [aria-current]):not(.layout-picker label) {
+  text-decoration: underline 2px;
+  text-underline-offset: .2em;
+}
+body label:has(input[type=radio]:focus-visible) { outline: 3px solid black; outline-offset: 2px; }
+body .winter-room .lens-cover { background-color: #18121bc2; }
+.winter-room .lens-cover > * { position: relative; }
+.winter-room.wrap { --glass: #fffbfdac; }
+.winter-room .room-title [aria-current] { text-decoration: underline; text-underline-offset: .2em; }
+.winter-room .cabinet { scroll-margin-top: .5rem; }
+@media (min-width: 48rem) {
+  .camera-desk #camera-options { grid-column: 1; grid-row-start: 1; }
+}
+@media (max-width: 47.99rem) {
+  .studio { margin-top: 1rem; }
+  .studio .studio-desk { margin-top: .5rem; }
+  .studio .output-tabs { margin-block: .25rem; }
+  .studio .paper-path { padding-bottom: .5rem; }
+  .drawer-toggle { scroll-margin-top: .5rem; }
+}
+@media (max-width: 48rem) {
+  .winter-room .layout-picker label { font-size: .75rem; }
+  .booth-room .camera-actions { flex-wrap: wrap; }
+}
+@media (max-width: 23rem) {
+  .mode-links a svg { display: none; }
+  .cover-start .mode-links a { font-size: .8rem; }
+}
+@media (orientation: landscape) and (max-height: 31rem) {
+  .winter-room .camera-desk .proof { grid-row: 2 / 7; align-self: start; }
+  .winter-room .camera-actions:not(:empty) { margin-top: .25rem; }
+  .booth-room.winter-room .cabinet,
+  .booth-room:not(.winter-room) .cabinet:has([data-open=true]) { max-width: 70svh; margin-inline: auto; }
+  .booth-room .camera-cue, .booth-room .camera-actions { margin-top: .25rem; padding-block: .2rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.cover-stage) { scroll-behavior: smooth; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.print-output { display: none; }
+@media print {
+  body:has(.print-output) #root { display: none; }
+  body:has(.print-output) { background: white; margin: 0; }
+  .print-output { display: block; margin: auto; width: auto; max-width: 100%; max-height: 95vh; }
+}

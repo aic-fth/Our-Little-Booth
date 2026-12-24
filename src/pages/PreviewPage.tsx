@@ -1,0 +1,46 @@
+﻿import { Link } from 'react-router'
+
+import { ArrowLeft, Camera, Mail, SlidersHorizontal } from 'lucide-react'
+import { christmas, Decor } from '../components/Christmas'
+
+const privacyNotes = [
+  { Icon: Camera, title: 'Your photos', text: 'The booth keeps photos in this tab and never uploads them. Download any photos you want to keep before you refresh or leave the booth.' },
+  { Icon: SlidersHorizontal, title: 'Your settings', text: 'Your browser remembers your filter and timer in this tab, even when you refresh.' },
+  { Icon: Mail, title: 'Private invitations', text: 'When you create or accept an invitation, Supabase stores anonymous IDs, pose style, countdown and invitation status. The link expires after 24 hours and never shares your photos.' },
+]
+
+function PrivacyPage() {
+  return (
+    <section className="privacy-page wrap">
+      <h1 className="heading">Your privacy</h1>
+      <div className="privacy-sheet">
+        {christmas && <Decor kind="bow" />}
+        {privacyNotes.map(({ Icon, title, text }) => (
+          <section key={title}>
+            <Icon aria-hidden="true" strokeWidth={1.5} />
+            <div><h2>{title}</h2><p>{text}</p></div>
+          </section>
+        ))}
+      </div>
+      <Link to="/"><ArrowLeft size={18} aria-hidden="true" /> Back home</Link>
+    </section>
+  )
+}
+
+const previews = {
+  memories: ['Memories', 'This space for your photostrips is still in development.'],
+  missing: ['Page not found', 'This page doesn’t exist.'],
+}
+
+export function PreviewPage({ page }: { page: keyof typeof previews | 'privacy' }) {
+  if (page === 'privacy') return <PrivacyPage />
+  const [title, description] = previews[page]
+  return (
+    <section className="wrap grid min-h-[70svh] place-content-center justify-items-center gap-6 py-16 text-center">
+      {page === 'memories' && <p className="note">Coming soon</p>}
+      <h1 className="heading">{title}</h1>
+      <p className="max-w-md">{description}</p>
+      <Link className="underline underline-offset-4" to="/">Back home</Link>
+    </section>
+  )
+}

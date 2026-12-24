@@ -1,0 +1,45 @@
+﻿.settings, .settings fieldset { min-width: 0; }
+.settings { display: grid; gap: 1.1rem; }
+.settings fieldset legend { font: 1.28rem/1.2 var(--font-display); margin-bottom: .6rem; }
+.settings label { cursor: pointer; }
+.filter-reel, .setting-choices { display: grid; gap: .45rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.filter-reel, .timer-choices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.filter-reel label, .setting-choices label {
+  position: relative; text-align: center; min-height: 44px;
+  font-size: clamp(.78rem, 1vw, .92rem); font-weight: 500; line-height: 1.2;
+}
+.filter-reel label { font-size: clamp(.72rem, .92vw, .87rem); }
+.settings input[type=radio] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; z-index: 1; cursor: pointer; }
+.settings label:has(input[type=radio]:focus-visible) { outline: 2px solid black; outline-offset: 2px; }
+.filter-reel span { display: block; aspect-ratio: 1; overflow: hidden; margin-bottom: .3rem; }
+.filter-reel img { width: 263%; max-width: none; transform: translateX(-6%); }
+.filter-reel label:has(:checked) { font-weight: 700; }
+.filter-reel label:has(:checked) span { outline: 2px solid black; outline-offset: 1px; }
+.filter-reel svg { position: absolute; right: 2px; top: 2px; background: black; color: white; padding: 2px; border-radius: 50%; }
+.setting-choices label { display: grid; place-items: center; padding: .3rem; border: 1px solid var(--color-line); border-radius: 3px; }
+.setting-choices label:hover { border-color: black; }
+.setting-choices label:has(:checked) { background: black; border-color: black; color: white; }
+.first-pose { display: grid; gap: .35rem; margin-top: .7rem; font-size: .9rem; }
+.first-pose select { width: 100%; font-size: 1rem; }
+.audio-options { border-top: 1px solid var(--color-line); padding-top: .35rem; }
+.audio-options label { display: flex; align-items: center; gap: .45rem; min-height: 44px; font-size: .9rem; }
+.audio-options input {
+  appearance: none; cursor: pointer; width: 38px; height: 22px; padding: 3px; border-radius: 12px;
+  background: var(--color-mid); margin-left: auto; flex-shrink: 0;
+}
+.audio-options input::before { content: ''; display: block; width: 16px; height: 16px; border-radius: 50%; background: white; }
+.audio-options input:checked { background: black; }
+.audio-options input:checked::before { transform: translateX(16px); }
+@media (prefers-reduced-motion: no-preference) {
+  .audio-options input::before { transition: transform .16s ease; }
+}
+@media (max-width: 47.99rem) {
+  .settings { max-width: 25rem; margin: 0 auto; padding: 1rem .6rem; border-block: 1px solid var(--color-line); }
+  .filter-reel span { aspect-ratio: 4/3; }
+  .filter-reel img { width: 200%; transform: none; }
+  .filter-reel label, .setting-choices label { font-size: .9rem; }
+}
+@media (forced-colors: active) {
+  .settings label:has(:checked) { outline: 2px solid Highlight; }
+  .audio-options input { appearance: auto; }
+}

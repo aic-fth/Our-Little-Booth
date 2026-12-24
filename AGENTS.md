@@ -1,0 +1,1 @@
+At the start of every session in this project, load the `soul` skill and follow `~/.config/opencode/SOUL.md` when available. Keep Superpowers on, Ponytail full, and Caveman on unless the user requests a change.

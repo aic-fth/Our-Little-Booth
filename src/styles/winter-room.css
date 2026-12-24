@@ -1,0 +1,276 @@
+body:has(.winter-room) .masthead { display: none; }
+body:has(.winter-room) .holiday-site { display: flex; flex-direction: column; min-height: 100svh; }
+main:has(.winter-room) {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  background: #c4bfc1;
+  overflow: clip;
+  /* Keep the viewport-sized backdrop inside the booth, above the footer. */
+  clip-path: inset(0);
+}
+main:has(.winter-room)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: -1;
+  background: url('../assets/wall.webp') center top / 100% 100%;
+  filter: saturate(.25) brightness(.93);
+}
+.winter-room.wrap {
+  --frost: var(--shadow);
+  --glass: #fffbfd45;
+  padding: clamp(1rem,2vw,2rem) 0 3rem;
+  width: min(92%,94rem);
+}
+.winter-room .room-title {
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) auto 1fr auto;
+  gap: .75rem;
+  padding: .75rem var(--gutter);
+  margin: 0 auto clamp(2rem,3vw,3rem);
+  border-radius: 3rem;
+  background: var(--glass-header);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(22px);
+}
+.winter-room .room-title a { margin: 0; text-decoration: none; }
+.winter-room .room-title .brand { width: max-content; white-space: nowrap; justify-self: start; }
+.winter-room .room-title h1 {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  display: flex;
+  background: #29242929;
+  border-radius: 3rem;
+  border: 1px solid #fff6;
+  font: 600 .95rem var(--font-sans);
+  letter-spacing: normal;
+  text-align: center;
+}
+.winter-room .room-title h1 > *, .winter-room .room-title > a:not(.brand) {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+  padding: .5rem 1rem;
+  border-radius: 3rem;
+  font-weight: 600;
+  width: auto;
+}
+.winter-room .room-title h1 span, .winter-room .room-title > a:not(.brand),
+.winter-room .drawer-toggle, .winter-room .lens-cover .action {
+  background: #fffc;
+  box-shadow: var(--frost);
+  border: 1px solid #fff9;
+  border-radius: 3rem;
+}
+.winter-room .room-title h1 span { order: 0; }
+.winter-room .room-title:has(> span) h1 span { order: 2; }
+.winter-room .room-title:has(> span) h1 { grid-column: 2; grid-row: 1; }
+.winter-room .room-title .room-help { justify-self: end; min-width: 44px; padding: 0; }
+.winter-room .room-title a:hover { text-decoration: underline; text-underline-offset: .2em; }
+.winter-room #camera-options, .winter-room .layout-picker, .winter-room .camera-cue, .winter-room .proof {
+  border: 1px solid #fff8;
+  background: var(--glass);
+  box-shadow: var(--frost);
+  border-radius: 3rem;
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+}
+.winter-room #camera-options {
+  position: relative;
+  border-radius: 1.5rem;
+  padding: clamp(1rem,1.75vw,1.5rem);
+  min-width: 0;
+  align-self: start;
+}
+.winter-room #camera-options .holly { width: 3rem; right: -.5rem; top: -1.25rem; pointer-events: none; rotate: 75deg; }
+.winter-room .trace-option { padding: 0 .5rem 1rem 0; line-height: 1.45; border-bottom: 1px solid #fff8; margin-bottom: 1rem; }
+.winter-room .trace-option input { width: 1.25rem; height: 1.25rem; align-self: start; }
+.winter-room .settings { gap: 1.5rem; }
+.winter-room :is(.setting-choices,.filter-reel) { gap: .5rem; }
+.winter-room .settings legend { margin-bottom: .75rem; font-size: 1.15rem; }
+.winter-room .filter-reel span { border-radius: .7rem; aspect-ratio: 1.25; }
+.winter-room .setting-choices label { background: #fff7; border: 1px solid #fff7; border-radius: .6rem; }
+.winter-room .setting-choices label:has(:checked) { background: #272426; }
+.winter-room .audio-options { border-color: #fff9; }
+.winter-room .layout-picker {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .3rem;
+  width: 100%;
+  max-width: 30rem;
+  padding: .35rem;
+  margin: 0 auto 1.25rem;
+  border-radius: 999px;
+}
+.winter-room .layout-picker label {
+  color: #2b272a;
+  border: 0;
+  border-radius: 999px;
+  padding: .6rem .5rem .5rem;
+  min-height: 3.75rem;
+  row-gap: .3rem;
+  align-content: center;
+  font-size: .82rem;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.winter-room .layout-picker label:not(:has(:checked), :has(input[disabled])):hover {
+  background: #ffffff78;
+  color: #171416;
+}
+.winter-room .layout-picker label:has(:checked) {
+  background: #282527;
+  color: #fff;
+  font-weight: 600;
+  box-shadow: 0 2px 8px #1f1b1d33, 0 1px 2px #1f1b1d24;
+  text-decoration: none;
+}
+.winter-room .cabinet {
+  position: relative;
+  width: 100%;
+  max-width: min(100%, max(48svh, (100svh - 320px) * 1.333));
+  padding: 0;
+  background: #423e40;
+  border: 2px solid #fffa;
+  box-shadow: var(--frost),0 15px 32px #22182044;
+  border-radius: 1.6rem;
+}
+.winter-room .cabinet .bow { width: 15%; right: -2%; top: -8%; rotate: 22deg; z-index: 2; }
+.winter-room .faceplate { position: absolute; top: 5%; left: 6%; right: 8%; z-index: 1; pointer-events: none; }
+.winter-room .faceplate span { font: 600 .75rem var(--font-sans); text-transform: uppercase; }
+.winter-room .faceplate span::before { content: ''; display: inline-block; width: .55rem; height: .55rem; background: white; border-radius: 50%; margin-right: .5rem; }
+.winter-room .faceplate i { box-shadow: none; background: #fff6; }
+.winter-room .faceplate .lit { background: white; }
+.winter-room .cabinet:has([data-open=true]) .faceplate, .winter-room .curtain { display: none; }
+.winter-room .cabinet .viewfinder { width: 100%; border-radius: inherit; box-shadow: inset 0 0 10px #fff8; }
+.winter-room .viewfinder { container-type: inline-size; }
+@container (max-width: 30rem) {
+  .winter-room .viewfinder .lens-cover { gap: .5rem; font-size: .875rem; overflow: auto; align-content: safe center; }
+  .winter-room .viewfinder .camera-mark { display: none; }
+  .winter-room .viewfinder .lens-cover .note { font-size: 1.75rem; }
+}
+.winter-room .viewfinder[data-open=false]::before {
+  content: '';
+  position: absolute;
+  inset: -8%;
+  background: url('../assets/wall.webp') center / cover;
+  filter: grayscale(1) blur(5px) contrast(1.5) brightness(.6);
+}
+.winter-room .lens-cover { background: #201b2345; gap: clamp(1rem,1.6vw,1.5rem); text-shadow: 0 1px 5px #0009; }
+.winter-room .lens-cover::after {
+  content: '';
+  position: absolute;
+  inset: 4% 3%;
+  pointer-events: none;
+  background: linear-gradient(white,white) top left / 6% 1px,
+              linear-gradient(white,white) top left / 1px 10%,
+              linear-gradient(white,white) bottom right / 6% 1px,
+              linear-gradient(white,white) bottom right / 1px 10%;
+  background-repeat: no-repeat;
+}
+.winter-room .lens-cover::before {
+  content: '';
+  position: absolute;
+  bottom: -4%;
+  left: 0;
+  width: 35%;
+  aspect-ratio: 1.5;
+  background: url('../assets/lantern.webp') left bottom / contain no-repeat;
+  pointer-events: none;
+}
+.winter-room .lens-cover .note { font: italic clamp(2.2rem,4vw,4rem)/1 var(--font-display); rotate: none; }
+.winter-room .lens-cover .action { text-shadow: none; position: relative; }
+.winter-room .lens-cover .action:hover { background: white; }
+.winter-room .camera-cue { width: fit-content; margin: 1.5rem auto 0; padding: .75rem 1.5rem; font-size: .92rem; }
+.winter-room .camera-cue strong { background: #fffa; }
+.winter-room .proof {
+  position: relative;
+  align-self: start;
+  justify-self: center;
+  width: 100%;
+  border-radius: 1rem;
+  padding: 1.75rem .5rem .65rem;
+  margin: 0 auto;
+}
+/* A single column needs about half the paper width of a two-person strip. */
+.winter-room .proof[data-mode="solo"]:has([data-layout="Strip"], [data-layout="Mini"]) {
+  width: calc(52% + .5rem);
+}
+.winter-room .proof[data-mode="solo"]:has([data-layout="Story"]) {
+  width: min(78%, 13rem, max(10rem, 26svh));
+}
+.winter-room .proof .proof-sheet { width: 100%; max-width: none; rotate: none; transform: none; background: #fff; border: 0; box-shadow: 0 2px 6px #201d1d22; margin: 0 0 .6rem; }
+.winter-room .proof-sheet::before { display: none; }
+.winter-room .proof-sheet[data-layout=Film]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, #201d1d 0 4px, transparent 4px 7px) top / 100% 8% no-repeat,
+              repeating-linear-gradient(90deg, #201d1d 0 4px, transparent 4px 7px) bottom / 100% 8% no-repeat;
+}
+.winter-room .proof-cell { background: #e4dedd; color: #302a29; font: 600 .85rem var(--font-sans); }
+.winter-room .proof .note { text-wrap: balance; font: italic clamp(.875rem,1.25vw,1.25rem) var(--font-display); }
+.winter-room .proof .snow { width: 90%; top: 0; left: -1%; translate: 0 -50%; pointer-events: none; }
+.winter-room .proof[data-mode="solo"]:has([data-layout="Film"]) .snow { top: -1.5rem; }
+.winter-room .proof .holly { width: min(28%, 3.5rem); right: -4%; top: -1.4rem; rotate: 70deg; pointer-events: none; }
+.winter-room .lens > .hint { text-wrap: balance; text-align: center; margin: 1rem auto 0; color: #282325; }
+@media(min-width:48rem) {
+  .winter-room .camera-desk {
+    grid-template-columns: clamp(12rem,21vw,18rem) minmax(0,1fr) var(--proof-width, clamp(12rem,22vw,21rem));
+    grid-template-rows: repeat(5,max-content) 1fr;
+    gap: 0 clamp(1.5rem,3vw,3rem);
+  }
+  .winter-room .camera-desk:has(.proof[data-mode="solo"] [data-layout="Film"]) {
+    --proof-width: clamp(13rem, 45vw - 11rem, 28rem);
+    column-gap: 1.25rem;
+  }
+  .winter-room #camera-options { grid-area: 1 / 1 / 7; }
+  .winter-room .lens { display: contents; }
+  .winter-room .lens > * { grid-column: 2; }
+  .winter-room .proof { grid-area: 1 / 3 / 6; align-self: center; }
+  .winter-room .camera-cue { align-self: start; }
+  .winter-room .camera-actions:not(:empty) { margin-top: 1.5rem; }
+}
+@media(min-width:48rem) and (max-width:62rem) {
+  .winter-room .camera-desk { column-gap: 1rem; }
+}
+@media(max-width:62rem) {
+  .winter-room.wrap { width: 95%; }
+  .winter-room .room-title { gap: .75rem; }
+  .winter-room .proof .note { font-size: .8125rem; }
+  .winter-room .room-title .brand { font-size: 1.3rem; }
+  .winter-room .room-title h1 > *, .winter-room .room-title > a:not(.brand) { padding-inline: .75rem; }
+  .winter-room .layout-picker { padding: .35rem; margin-bottom: 1.25rem; }
+  .winter-room .audio-options label { font-size: .8125rem; gap: .25rem; }
+  .winter-room .layout-picker label { font-size: .78rem; }
+  .winter-room .lens-cover { gap: .65rem; }
+  .winter-room .camera-mark { width: 2rem; height: 2rem; }
+  .winter-room .faceplate { top: 1%; }
+  .winter-room .lens-cover::before { width: 27%; }
+}
+@media(max-width:47.99rem) {
+  main:has(.winter-room)::before { background-size: cover; background-position: 68% top; }
+  .winter-room .room-title { grid-template-columns: minmax(0,1fr) auto auto; grid-template-rows: auto auto; padding: .5rem .75rem; border-radius: 1.5rem; gap: .75rem .25rem; margin-bottom: 1.5rem; }
+  .winter-room .room-title h1 { grid-column: 1 / -1; grid-row: 2; justify-self: center; }
+  .winter-room .room-title .brand { font-size: clamp(1rem,4.8vw,1.4rem); }
+  .winter-room .room-title > a:not(.brand) { font-size: .8125rem; padding-inline: .5rem; }
+  .winter-room .layout-picker label { font-size: clamp(.72rem,3vw,.8125rem); padding: .5rem .2rem .45rem; min-height: 3.4rem; }
+  .winter-room .proof .note { font-size: 1rem; }
+  .winter-room .drawer-toggle { margin-block: 1.5rem; }
+  .winter-room .proof { margin-top: 2.5rem; width: min(84vw,20rem); }
+  .winter-room .proof[data-mode="solo"]:has([data-layout="Film"]) { width: min(100%, 30rem); }
+  .winter-room .proof[data-mode="solo"]:has([data-layout="Strip"], [data-layout="Mini"]) {
+    width: min(47vw,11rem);
+  }
+  .winter-room #camera-options .holly { max-width: 3rem; right: -.5rem; }
+  .winter-room .settings { border: 0; }
+  .winter-room .camera-cue { margin-top: 1rem; padding: .75rem; font-size: .84rem; }
+  .winter-room .lens-cover { padding-inline: .8rem; }
+  .winter-room .cabinet .bow { top: -4%; }
+}
+

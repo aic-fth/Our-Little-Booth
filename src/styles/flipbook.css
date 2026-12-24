@@ -1,0 +1,46 @@
+﻿.hero .ink { position: relative; white-space: nowrap; }
+.ink svg, .sparks { position: absolute; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.ink svg { width: 96%; left: 2%; bottom: -.055em; }
+.hero h1 { margin-bottom: .48em; }
+.showcase { position: relative; width: min(75vw, 26rem); }
+.twins { display: flex; justify-content: center; padding: 7% 0 11%; }
+.twins .print-sheet {
+  width: 46%; display: grid; gap: .34em; padding: .7em;
+  transform: rotate(-10deg) translateY(-3%); font-size: min(3.4vw, .96rem);
+  box-shadow: 1px 2px 4px #0002, 5px 14px 22px #0002;
+}
+.twins .print-sheet + .print-sheet { transform: rotate(8deg) translateY(3%); margin-left: -3%; }
+.twins .print-sheet::before { width: 64%; left: 18%; height: 2em; top: -1em; transform: rotate(6deg); }
+.twins .print-sheet + .print-sheet::before { transform: rotate(-14deg); }
+.twins figcaption { font-size: 1.35em; margin-top: .2em; }
+.sparks { width: 17%; left: -11%; top: -8%; transform: rotate(7deg); }
+.flipbook { text-align: center; }
+.flip-toggle, .flip-controls, .flip-controls button {
+  display: flex; align-items: center; justify-content: center; min-height: 44px;
+}
+.flip-toggle { margin: auto; gap: .6rem; font-weight: 600; font-size: .94rem; }
+.flip-toggle:hover { text-decoration: underline; text-underline-offset: .3em; }
+.flip-print { padding: 3.5% 3.5% 1%; background: white url('/grain.svg'); box-shadow: var(--shadow-print); border: 1px solid var(--color-line); }
+.flip-window { display: flex; gap: 1%; background: black; }
+.flip-window > * { min-width: 0; flex: 1; aspect-ratio: 4/3; object-fit: cover; }
+.flip-controls button { width: 44px; }
+.flip-controls span { margin-left: .5rem; font: 1.35rem var(--font-hand); }
+.showcase:has([aria-expanded=true]) .twins { visibility: hidden; }
+.showcase .flip-print { position: absolute; width: 112%; left: -6%; top: 43%; transform: translateY(-50%) rotate(-3deg); }
+.printer .flip-toggle { margin-bottom: .6rem; }
+.printer:has([aria-expanded=true]) { width: 100%; max-width: 30rem; }
+.printer:has([aria-expanded=true]) .print-preview { display: none; }
+.pose-trace { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .28; pointer-events: none; }
+.trace-option { display: flex; gap: .6rem; cursor: pointer; align-items: baseline; font-weight: 600; padding-block: .5rem 1rem; }
+.trace-option input { width: 1rem; height: 1rem; flex-shrink: 0; }
+.trace-option small { display: block; color: var(--color-dark); font-weight: 400; margin-top: .2rem; }
+@media (min-width: 48rem) {
+  .showcase { width: min(33vw, 26rem); }
+  .twins .print-sheet { font-size: min(1.4vw, .96rem); }
+  .hero.wrap { padding-block: clamp(4rem, 6vw, 6rem) 3rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flip-print { animation: unfold .3s ease-out; }
+  @keyframes unfold { from { opacity: 0; scale: .95; } }
+}
+

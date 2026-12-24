@@ -197,7 +197,7 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
               <span>{christmas ? live ? 'Live' : 'Standby' : edition?.name ?? 'Our Little Booth'}</span>
               <div>{sequence.map((_, i) => <i key={i} className={i <= frame ? 'lit' : ''} />)}</div>
             </div>
-          <div className="viewfinder" data-open={live}>
+          <div className="viewfinder" data-open={live} data-wide={c.wide}>
             <video ref={video} muted playsInline autoPlay aria-label="Live camera preview"
               style={{ filter: filters[session.filter], transform: c.mirrored ? 'scaleX(-1)' : undefined }} />
             {live && trace && photos[frame - 1] && <img className="pose-trace" src={photos[frame - 1]} alt="" />}
@@ -214,12 +214,15 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
             {live && guided && edition && showGuide && <div className="director" aria-hidden="true">
               <span>{edition.line} / 0{frame + 1}</span>
             </div>}
-            {live && guided && <>
-              {showGuide && <PoseOverlay pose={pose} second={second} />}
-              <button className="guide-toggle" aria-pressed={showGuide} onClick={() => setShowGuide(!showGuide)}>
+            {live && guided && showGuide && <PoseOverlay pose={pose} second={second} />}
+            {live && <div className="viewfinder-controls">
+              {guided && <button className="guide-toggle" aria-pressed={showGuide} onClick={() => setShowGuide(!showGuide)}>
                 {showGuide ? 'Hide guide' : 'Show guide'}
+              </button>}
+              <button className="guide-toggle" aria-pressed={c.wide} disabled={busy} onClick={c.toggleWide}>
+                {c.wide ? 'Wide on' : 'Wide'}
               </button>
-            </>}
+            </div>}
             {phase === 'countdown' && <span className="count" role="timer" aria-live="polite">{c.seconds}</span>}
             {phase === 'capturing' && <span className="caught" role="status">Captured ♡</span>}
           </div>

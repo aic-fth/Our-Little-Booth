@@ -1,6 +1,6 @@
 ﻿import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Session } from '../booth/session'
-import { cameraError, playKeys, requestCamera, shutter, stopTracks, type Facing } from './cameraService'
+import { applyWideZoom, cameraError, playKeys, requestCamera, shutter, stopTracks, type Facing } from './cameraService'
 import { captureFrame } from './imageProcessing'
 
 type Phase = 'initial' | 'idle' | 'requesting' | 'ready' | 'countdown' | 'capturing' | 'reviewing' | 'error'
@@ -24,6 +24,7 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
   const stream = useRef<MediaStream | null>(null)
   const operation = useRef<AbortController | null>(null)
   const audio = useRef<AudioContext | null>(null)
+  const wakeLock = useRef<WakeLockSentinel | null>(null)
   const running = useRef(false)
   const urls = useRef(new Set<string>())
   const [phase, setPhase] = useState<Phase>(preset?.length ? 'reviewing' : 'initial')
@@ -34,6 +35,8 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
   const [seconds, setSeconds] = useState(0)
   const [message, setMessage] = useState('')
   const [mirrored, setMirrored] = useState(true)
+  const [wide, setWide] = useState(false)
+  const wideChosen = useRef(false)
   const [cameras, setCameras] = useState<MediaDeviceInfo[]>([])
   const [deviceId, setDeviceId] = useState('')
   const [deviceHint, setDeviceHint] = useState('')
@@ -49,6 +52,8 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
     if (video.current) video.current.srcObject = null
     if (audio.current) void audio.current.close().catch(() => undefined)
     audio.current = null
+    if (wakeLock.current) void wakeLock.current.release().catch(() => undefined)
+    wakeLock.current = null
   }, [])
 
   useEffect(() => {
@@ -127,6 +132,10 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
       video.current.srcObject = next
       await video.current.play()
       if (signal.aborted) return
+      const isPortrait = (video.current.videoHeight || settings.height || 0) > (video.current.videoWidth || settings.width || 0)
+      const nextWide = wideChosen.current ? wide : isPortrait
+      setWide(nextWide)
+      applyWideZoom(next, nextWide)
       setPhase('ready')
       navigator.mediaDevices.addEventListener('devicechange', () => void refreshCameras(), { signal })
       void refreshCameras()
@@ -147,21 +156,37 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
         void audio.current.resume().catch(() => undefined)
       } catch { /* Optional sound must never prevent a capture. */ }
     }
+    if ('wakeLock' in navigator) {
+      void navigator.wakeLock.request('screen').then(sentinel => {
+        if (signal.aborted) void sentinel.release().catch(() => undefined)
+        else wakeLock.current = sentinel
+      }).catch(() => undefined)
+    }
     const result = [...photos]
     try {
       for (let i = frame; i < (single ? frame + 1 : count); i++) {
         setFrame(i)
         setPhase('countdown')
-        for (let n: number = session.countdown; n > 0; n--) {
-          setSeconds(n)
-          await wait(1000, signal)
+        const deadline = Date.now() + session.countdown * 1000
+        let shown: number = session.countdown
+        setSeconds(shown)
+        while (true) {
+          const remaining = deadline - Date.now()
+          if (remaining <= 0) break
+          const next = Math.ceil(remaining / 1000)
+          if (next !== shown) {
+            shown = next
+            setSeconds(next)
+          }
+          await wait(Math.min(250, remaining), signal)
           if (signal.aborted) return
         }
         setPhase('capturing')
         if (sound && audio.current?.state === 'running') {
           try { shutter(audio.current) } catch { setSound(false) }
         }
-        const blob = await captureFrame(player, mirrored, session.filter)
+        if (player.paused) await player.play().catch(() => undefined)
+        const blob = await captureFrame(player, mirrored, session.filter, wide)
         if (signal.aborted) return
         await wait(280, signal)
         if (signal.aborted) return
@@ -201,8 +226,15 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
     }
   }
 
+  function toggleWide() {
+    wideChosen.current = true
+    const next = !wide
+    setWide(next)
+    applyWideZoom(stream.current, next)
+  }
+
   return {
-    phase, video, photos, frame, seconds, message, mirrored, cameras, deviceId, deviceHint, refreshCameras: () => refreshCameras(true), sound, setSound,
+    phase, video, photos, frame, seconds, message, mirrored, wide, toggleWide, cameras, deviceId, deviceHint, refreshCameras: () => refreshCameras(true), sound, setSound,
     count, single, open, start, cancel, retake,
     dirty: Boolean(photos.length || originals.length),
     retaking: originals.length > 0,

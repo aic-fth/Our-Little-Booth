@@ -1,5 +1,15 @@
 ﻿export type Facing = 'user' | 'environment'
 
+type ZoomCap = MediaTrackCapabilities & { zoom?: { min?: number; max?: number } }
+
+export function applyWideZoom(stream: MediaStream | null, enabled: boolean) {
+  const track = stream?.getVideoTracks()[0]
+  const zoom = (track?.getCapabilities?.() as ZoomCap | undefined)?.zoom
+  if (!track || !zoom || typeof zoom.min !== 'number' || zoom.min >= 1) return
+  const target = enabled ? zoom.min : Math.min(zoom.max ?? 1, Math.max(zoom.min, 1))
+  void track.applyConstraints({ advanced: [{ zoom: target } as MediaTrackConstraintSet] }).catch(() => undefined)
+}
+
 export async function requestCamera(facing: Facing, switching: boolean, deviceId?: string) {
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('', 'NotSupportedError')
   return navigator.mediaDevices.getUserMedia({

@@ -13,16 +13,21 @@
   position: absolute; inset: 0; width: 100%; height: 100%;
   pointer-events: none; filter: drop-shadow(0 1px 2px #000c) drop-shadow(0 0 1px #0009);
 }
+.viewfinder-controls {
+  position: absolute; left: .5rem; top: .5rem; display: flex; gap: .4rem; flex-wrap: wrap;
+}
 .guide-toggle {
-  position: absolute; left: .5rem; top: .5rem; min-height: 44px;
-  padding-inline: .75rem; background: #000b; color: white;
+  min-height: 44px; padding-inline: .75rem; background: #000b; color: white;
   border: 1px solid #fff8; border-radius: 3px; font-size: .85rem;
 }
+.guide-toggle[aria-pressed=true] { background: #000d; border-color: white; }
 .guide-toggle:focus-visible { outline-color: white; outline-offset: 2px; }
 @media (max-width: 30rem) {
-  .guide-toggle { padding-inline: .4rem; font-size: .75rem; }
+  .guide-toggle { padding-inline: .45rem; font-size: .75rem; }
 }
 .viewfinder video, .lens-cover, .caught { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.viewfinder[data-wide=true] { background: #e8e6e3; }
+.viewfinder[data-wide=true] video { object-fit: contain; }
 .lens-cover, .caught { display: grid; justify-items: center; align-content: center; gap: 1rem; text-align: center; }
 .lens-cover { background: var(--color-soft) url("/grain.svg"); outline: 1px solid var(--color-line); outline-offset: -9px; padding-inline: 1.4rem; }
 .lens-cover p { max-width: 24rem; text-wrap: balance; }

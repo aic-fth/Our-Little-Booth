@@ -40,7 +40,7 @@ function softwareFilter(ctx: CanvasRenderingContext2D, css: string) {
   ctx.putImageData(image, 0, 0)
 }
 
-export async function captureFrame(video: HTMLVideoElement, mirrored: boolean, filter: Session['filter']) {
+export async function captureFrame(video: HTMLVideoElement, mirrored: boolean, filter: Session['filter'], wide = false) {
   const { videoWidth: w, videoHeight: h } = video
   if (!w || !h || video.readyState < 2 || video.paused) throw new Error('No frame')
   const canvas = document.createElement('canvas')
@@ -51,13 +51,31 @@ export async function captureFrame(video: HTMLVideoElement, mirrored: boolean, f
   ctx.imageSmoothingQuality = 'high'
   const css = filters[filter]
   const native = typeof ctx.filter === 'string'
-  if (native) ctx.filter = css
   if (mirrored) ctx.setTransform(-1, 0, 0, 1, width, 0)
-  // Match the centered object-fit: cover viewfinder in either orientation.
-  const scale = Math.max(width / w, height / h)
-  const sw = width / scale, sh = height / scale
-  ctx.drawImage(video, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, width, height)
+  if (wide && Math.abs(w / h - width / height) > .01) {
+    // Fit the full sensor frame inside 4:3 with a blurred edge fill so portrait shots stay uncropped.
+    const cover = Math.max(width / w, height / h)
+    const cw = width / cover, ch = height / cover
+    ctx.fillStyle = '#e8e6e3'
+    ctx.fillRect(0, 0, width, height)
+    if (native) {
+      ctx.save()
+      ctx.filter = `blur(28px) brightness(.96)${css !== 'none' ? ' ' + css : ''}`
+      ctx.drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, -48, -48, width + 96, height + 96)
+      ctx.restore()
+    }
+    const fit = Math.min(width / w, height / h)
+    const dw = w * fit, dh = h * fit
+    if (native) ctx.filter = css
+    ctx.drawImage(video, 0, 0, w, h, (width - dw) / 2, (height - dh) / 2, dw, dh)
+  } else {
+    if (native) ctx.filter = css
+    // Match the centered object-fit: cover viewfinder in either orientation.
+    const scale = Math.max(width / w, height / h)
+    const sw = width / scale, sh = height / scale
+    ctx.drawImage(video, (w - sw) / 2, (h - sh) / 2, sw, sh, 0, 0, width, height)
+  }
   if (!native && css !== 'none') softwareFilter(ctx, css)
   return new Promise<Blob>((resolve, reject) =>
-    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Encoding failed')), 'image/png'))
+    canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Encoding failed')), 'image/jpeg', .95))
 }

@@ -128,6 +128,7 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
   const [showGuide, setShowGuide] = useState(true)
   const pose = session.sequence[frame]
   const guided = pose !== 'Freestyle'
+  const help = useRef<HTMLDialogElement>(null)
   const startButton = useRef<HTMLButtonElement>(null)
   const [params] = useSearchParams()
   const edition = editions[editionIndex(params.get('edition'))]
@@ -165,7 +166,25 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
             {modes[pair ? 'solo' : 'together']}
           </Link>
         </> : modes[session.mode]}</h1>
-        {christmas && <Link className="room-help" aria-label="Help with taking photos" to="/#how">Help</Link>}
+        {christmas && <>
+          <button type="button" className="room-help" aria-label="Help with taking photos"
+            onClick={() => help.current?.showModal()}>Help</button>
+          <dialog ref={help} aria-labelledby="help-title" className="leave-warning booth-help"
+            onClick={e => { if (e.target === e.currentTarget) help.current?.close() }}>
+            <h2 className="font-display text-3xl text-black" id="help-title">How to use the booth</h2>
+            <ul>
+              <li>Allow camera access when prompted. Use <strong>Switch</strong> or <strong>Camera</strong> in settings to change cameras.</li>
+              <li>Pick a layout, filter, timer, and pose guide, then press <strong>Start capture</strong>.</li>
+              <li>Use <strong>Hide guide</strong> to turn off the pose outline, or <strong>Trace last pose</strong> to line up shots.</li>
+              {pair && <li>After turn 1, share the invitation link or pass this device for person 2’s turn.</li>}
+              <li>After capture, retake any photo before downloading or printing.</li>
+              <li>Photos stay in this tab. Leaving or refreshing clears them.</li>
+            </ul>
+            <div className="camera-actions">
+              <button type="button" className="action" onClick={() => help.current?.close()}>Got it</button>
+            </div>
+          </dialog>
+        </>}
         <Link to="/#modes">{christmas ? 'Home' : 'Change mode'}</Link>
       </div>
       <div className="camera-desk">

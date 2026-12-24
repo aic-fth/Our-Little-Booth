@@ -264,7 +264,7 @@ export function PhotostripEditor({ pair, photos, design, setDesign, retake }: Pr
               </fieldset>
             )}
             <div className="redo">
-              {[0, ...(pair ? [1] : [])].map(column => (
+              {(pair ? [1] : [0]).map(column => (
                 <div key={column}>
                   <div className="redo-title">
                     <h2>{pair ? 'Person ' + (column + 1) : 'Retake a photo'}</h2>

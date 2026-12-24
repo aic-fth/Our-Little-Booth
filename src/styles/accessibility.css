@@ -1,13 +1,19 @@
 .cover-start .mode-links a {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   align-content: center;
   justify-content: center;
-  row-gap: .2rem;
-  padding-block: .8rem;
+  gap: .15rem .4rem;
+  padding: .6rem .9rem;
+  min-height: 3.5rem;
+  font-size: .95rem;
+  line-height: 1.15;
+  border-radius: .95rem;
   min-width: 0;
 }
-.mode-links small { width: 100%; text-align: center; font-size: .8rem; font-weight: 500; }
+.cover-start .mode-links a svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.mode-links small { width: 100%; text-align: center; font-size: .75rem; font-weight: 400; line-height: 1.2; opacity: .82; }
 body :is(button, a, summary, select, input):focus-visible {
   outline: 3px solid #161316;
   outline-offset: 2px;
@@ -17,9 +23,30 @@ body :is(summary, .page-turn button, .guide-toggle, .edition-tabs button, .save-
   min-height: 44px;
   min-width: 44px;
 }
-body :is(.cover-start .edition-tabs button[aria-pressed=true], label:has(input[type=radio]:checked), nav [aria-current]):not(.layout-picker label) {
+body :is(.cover-start .edition-tabs button[aria-pressed=true], label:has(input[type=radio]:checked)):not(.layout-picker label) {
   text-decoration: underline 2px;
   text-underline-offset: .2em;
+}
+.nav-indicator { display: none; }
+@media (max-width: 47.99rem) {
+  body nav [aria-current] { text-decoration: underline 2px; text-underline-offset: .2em; }
+}
+@media (min-width: 48rem) {
+  body .masthead nav { position: relative; }
+  body .masthead nav a,
+  body .masthead nav a:hover,
+  body .masthead nav a[aria-current] { text-decoration: none; }
+  .nav-indicator {
+    display: block;
+    position: absolute;
+    left: 0;
+    height: 2px;
+    background: currentColor;
+    border-radius: 2px;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform .3s cubic-bezier(.22, 1, .36, 1), width .3s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+  }
 }
 body label:has(input[type=radio]:focus-visible) { outline: 3px solid black; outline-offset: 2px; }
 body .winter-room .lens-cover { background-color: #18121bc2; }
@@ -41,9 +68,12 @@ body .winter-room .lens-cover { background-color: #18121bc2; }
   .winter-room .layout-picker label { font-size: .75rem; }
   .booth-room .camera-actions { flex-wrap: wrap; }
 }
+@media (max-width: 26rem) {
+  .cover-start .mode-links { grid-template-columns: 1fr; }
+}
 @media (max-width: 23rem) {
   .mode-links a svg { display: none; }
-  .cover-start .mode-links a { font-size: .8rem; }
+  .cover-start .mode-links a { font-size: .88rem; }
 }
 @media (orientation: landscape) and (max-height: 31rem) {
   .winter-room .camera-desk .proof { grid-row: 2 / 7; align-self: start; }

@@ -1,4 +1,6 @@
 import { Camera, Clock, Image, Snowflake } from 'lucide-react'
+import familyMain from '../assets/family-main.jpg'
+import familyPets from '../assets/family-pets.jpg'
 import '../styles/christmas.css'
 
 export const christmas = import.meta.env.VITE_THEME !== 'mono'
@@ -27,8 +29,14 @@ export function StepIcon({ index }: { index: number }) {
 
 export function ChristmasAlbum() {
   return <>
-    <div className="album" aria-hidden="true">
-      <Decor kind="studio" /><Decor kind="stool" /><Decor kind="bow" /><Decor kind="holly" />
+    <div className="album">
+      <figure className="polaroid studio">
+        <img src={familyMain} alt="Illustrated family portrait of both girls with three cats, a Pomeranian, and a bunny" width="960" height="960" />
+      </figure>
+      <figure className="polaroid stool">
+        <img src={familyPets} alt="Illustrated snapshot of three cats, a Pomeranian, and a bunny on a wooden stool" width="960" height="960" />
+      </figure>
+      <Decor kind="bow" /><Decor kind="holly" />
     </div>
     <Decor kind="trees" /><Decor kind="trees" /><Decor kind="gifts" />
   </>

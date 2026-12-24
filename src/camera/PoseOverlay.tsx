@@ -30,7 +30,7 @@ export function PoseOverlay({ pose, second }: { pose: Pose; second: boolean }) {
   const angle = pose === 'Lean Together' ? 20 : pose === 'Funny Faces' ? -14 : pose === 'Laugh' ? 9 : 0
   const x = pose === 'Lean Together' ? 246 : pose === 'Complete the Heart' ? 154 : 200
   const raised = pose === 'Wave' || pose === 'Peace' || pose === 'Mirror Pose'
-  const left = raised ? (pose === 'Peace' ? 97 : 89) : x - 150
+  const left = raised ? (pose === 'Peace' ? 84 : 80) : x - 150
   const right = pose === 'Complete the Heart' ? 270 : pose === 'Blow a Kiss' ? 264 : x + 150
   const chin = pose === 'Look up' ? 69 : 88
   const radians = angle * Math.PI / 180
@@ -56,7 +56,11 @@ export function PoseOverlay({ pose, second }: { pose: Pose; second: boolean }) {
             M${neck(1)} Q${x + 33} 224 ${x + 68} 232
             ${right < x + 150 ? 'L' + right + ' 244' : 'Q' + (x + 143) + ' 245 ' + right + ' 300'}`} />
         </g>
-        {arms[pose] && <path d={arms[pose]} strokeDasharray="7 4" strokeWidth="2.1" />}
+        {arms[pose] && (
+          <path d={arms[pose]}
+            transform={raised ? `translate(${pose === 'Peace' ? 142 : 128} 0) scale(-1 1)` : undefined}
+            strokeDasharray="7 4" strokeWidth="2.1" />
+        )}
       </g>
     </svg>
   )

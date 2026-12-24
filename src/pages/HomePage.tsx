@@ -56,7 +56,7 @@ export function HomePage({ issue, setIssue }: { issue: number; setIssue: (issue:
               }}>
               <Cover key={issue} issue={issue} holiday={christmas} />
               {christmas && <><Decor kind="bow" /><Decor kind="gifts" /><Decor kind="snowman" /></>}
-              <div className="sample-print" aria-hidden="true"><SampleStrip person={1} /></div>
+              <div className="sample-print" aria-hidden="true"><SampleStrip /></div>
             </div>
             <div className="page-turn">
               <button aria-label="Previous edition" onClick={() => select(issue - 1)}><ChevronLeft size={19} /></button>
@@ -79,9 +79,9 @@ export function HomePage({ issue, setIssue }: { issue: number; setIssue: (issue:
         {christmas && <ChristmasAlbum />}
         <div className="story-copy">
           <h2 className="heading">Our Story{christmas && <svg aria-hidden="true" viewBox="0 0 160 42"><path d="M2 32 C47 4 67 52 96 20 C109 2 87 0 85 17 C79 -3 61 8 79 23 Q117 54 158 10" /></svg>}</h2>
-          <p>It started with a simple wish: to take pictures together, even from miles apart.</p>
-          <p>What began as something made for one special person became a little space for everyone who misses someone.</p>
-          <p className="note">Made with love, for you. ♡</p>
+          <p>A little photo booth for when miles get in the way.</p>
+          <p>It began with a random reel she sent me. I turned it into a personalized website just for her—and now, a little space for anyone who misses someone too.</p>
+          <p className="note">Made for my Babi ♡</p>
         </div>
       </section>
     </>

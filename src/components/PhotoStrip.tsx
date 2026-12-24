@@ -2,6 +2,14 @@
 import { borders, type Design } from '../strip/photostripComposer'
 import type { Session } from '../booth/session'
 import friends from '../assets/friends.jpg'
+import loversStrip from '../assets/lovers-strip.jpg'
+
+const couplePoses = [
+  'Cheek-to-cheek smile with a heart',
+  'Making a hand heart together',
+  'Sweet kiss on the cheek',
+  'Hugging and laughing together',
+] as const
 
 const photos = [
   ['Smiling at the camera', 'Smiling back'],
@@ -39,9 +47,13 @@ export function SampleFrame({ x, y }: { x: number; y: number }) {
   </div>
 }
 
-export function SampleStrip({ person }: { person: number }) {
-  return <figure className="print-sheet" aria-label="AI-generated sample photostrip">
-    {photos.map((row, y) => <SampleFrame key={row[person]} x={person} y={y} />)}
+export function SampleStrip() {
+  return <figure className="print-sheet" aria-label="Illustrated sample couple photostrip">
+    {couplePoses.map((alt, y) => <div className="aspect-4/3 overflow-hidden" key={alt}>
+      <img src={loversStrip} alt={alt} fetchPriority="high" width="640" height="1920"
+        className="w-full max-w-none"
+        style={{ transform: `translateY(${-25 * y}%)` }} />
+    </div>)}
     <figcaption className="font-hand">Our Little Booth ♡</figcaption>
   </figure>
 }

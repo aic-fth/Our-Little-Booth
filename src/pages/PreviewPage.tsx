@@ -1,6 +1,6 @@
 ﻿import { Link } from 'react-router'
 
-import { ArrowLeft, Camera, Mail, MessageSquareHeart, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeft, BarChart3, Camera, Mail, MessageSquareHeart, SlidersHorizontal } from 'lucide-react'
 import { christmas, Decor } from '../components/Christmas'
 
 const privacyNotes = [
@@ -8,6 +8,7 @@ const privacyNotes = [
   { Icon: SlidersHorizontal, title: 'Your settings', text: 'No account is needed. Your browser remembers your filter, timer, and booth settings in this tab, even when you refresh.' },
   { Icon: Mail, title: 'Private invitations', text: 'When you create or open a Together Apart link, Supabase stores anonymous IDs, pose settings, countdown, layout, filter, reveal mode, and person 1’s photos for up to 2 hours (and keeps your anonymous session in this browser). Anyone with the link — including you on this browser — can reopen it until it expires or you revoke it.' },
   { Icon: MessageSquareHeart, title: 'Feedback', text: 'If you send feedback, Supabase stores your message, optional rating, page path, and anonymous ID so we can review it privately. It is never shown publicly.' },
+  { Icon: BarChart3, title: 'Visit counts', text: 'Vercel Web Analytics counts anonymous page views without cookies or personal data. It never sees your photos or private invite links.' },
 ]
 
 function PrivacyPage() {

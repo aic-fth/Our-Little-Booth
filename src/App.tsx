@@ -1,4 +1,5 @@
 import { christmas } from './components/Christmas'
+import { Analytics } from '@vercel/analytics/react'
 import { BoothPage } from './pages/BoothPage'
 import { useState } from 'react'
 import { InvitePage } from './invitations/InvitePage'
@@ -26,5 +27,10 @@ function Site() {
 const router = createBrowserRouter([{ path: '*', Component: Site }])
 
 export default function App() {
-  return <RouterProvider router={router} />
+  return (
+    <>
+      <RouterProvider router={router} />
+      <Analytics />
+    </>
+  )
 }

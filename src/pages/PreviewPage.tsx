@@ -4,9 +4,9 @@ import { ArrowLeft, Camera, Mail, SlidersHorizontal } from 'lucide-react'
 import { christmas, Decor } from '../components/Christmas'
 
 const privacyNotes = [
-  { Icon: Camera, title: 'Your photos', text: 'Solo and same-device photos stay in this tab. When you create a Together Apart share link, your photos are stored temporarily in Supabase for up to 2 hours so person 2 can finish the strip.' },
-  { Icon: SlidersHorizontal, title: 'Your settings', text: 'Your browser remembers your filter and timer in this tab, even when you refresh.' },
-  { Icon: Mail, title: 'Private invitations', text: 'When you create or accept a Together Apart link, Supabase stores anonymous IDs, pose settings, countdown, layout, and person 1’s photos for up to 2 hours. Anyone with the link can open it during that 2-hour window until it expires or is revoked.' },
+  { Icon: Camera, title: 'Your photos', text: 'Solo and same-device photos stay in this tab and clear when you leave or refresh. When you create a Together Apart share link, person 1’s photos are stored temporarily in Supabase for up to 2 hours so person 2 can finish the strip; person 2’s photos stay on their device.' },
+  { Icon: SlidersHorizontal, title: 'Your settings', text: 'No account is needed. Your browser remembers your filter, timer, and booth settings in this tab, even when you refresh.' },
+  { Icon: Mail, title: 'Private invitations', text: 'When you create or open a Together Apart link, Supabase stores anonymous IDs, pose settings, countdown, layout, filter, reveal mode, and person 1’s photos for up to 2 hours (and keeps your anonymous session in this browser). Anyone with the link — including you on this browser — can reopen it until it expires or you revoke it.' },
 ]
 
 function PrivacyPage() {

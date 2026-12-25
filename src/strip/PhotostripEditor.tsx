@@ -14,9 +14,14 @@ import '../styles/strip.css'
 
 type CanvasRef = RefObject<HTMLCanvasElement | null>
 
+const inAppBrowser = typeof navigator !== 'undefined' &&
+  /FBAN|FBAV|Instagram|Line\/|MicroMessenger|TikTok|Snapchat|Messenger/i.test(navigator.userAgent)
+
 function DownloadFile({ canvas, format, story }: { canvas: CanvasRef | HTMLCanvasElement; format: Format; story?: string }) {
   const [result, setResult] = useState<{ url: string; file: File }>()
   const [notice, setNotice] = useState('')
+  const [showFallback, setShowFallback] = useState(inAppBrowser)
+  const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
   useEffect(() => {
     let cancelled = false
     let url = ''
@@ -48,7 +53,10 @@ function DownloadFile({ canvas, format, story }: { canvas: CanvasRef | HTMLCanva
       await navigator.share({ files: [file] })
       setNotice('File shared.')
     } catch (error) {
-      if (!(error instanceof Error && error.name === 'AbortError')) setNotice('Try the download link instead.')
+      if (!(error instanceof Error && error.name === 'AbortError')) {
+        setShowFallback(true)
+        setNotice('Press and hold the image below to save it.')
+      }
     }
   }
 
@@ -57,7 +65,19 @@ function DownloadFile({ canvas, format, story }: { canvas: CanvasRef | HTMLCanva
       {result && <>
         {createPortal(<img className="print-output" src={result.url} alt="" />, document.body)}
         <a className="action" href={result.url} download={result.file.name}
-          onClick={() => setNotice('Download started. Check your Downloads folder.')}>
+          onClick={event => {
+            if (inAppBrowser) {
+              // Avoid navigating away to a blob URL inside WebViews that block download.
+              event.preventDefault()
+              setShowFallback(true)
+              setNotice('In-app browsers block downloads. Press and hold the image below to save, or open this page in Safari/Chrome.')
+              return
+            }
+            if (isTouch) setShowFallback(true)
+            setNotice(isTouch
+              ? 'Download started. If nothing saves, press and hold the image below or tap Share or save.'
+              : 'Download started. Check your Downloads folder.')
+          }}>
           <Download size={19} />Download {format === 'Print sheet' ? 'print sheet' : format}
         </a>
         <div className="save-secondary">
@@ -68,6 +88,12 @@ function DownloadFile({ canvas, format, story }: { canvas: CanvasRef | HTMLCanva
           {navigator.canShare?.({ files: [result.file] }) &&
             <button onClick={() => share(result.file)}><Share2 size={18} />Share or save</button>}
         </div>
+        {showFallback && (
+          <figure className="save-fallback">
+            <img src={result.url} alt="Ready to save photo strip" />
+            <figcaption>Press and hold the image to save it to your photos.</figcaption>
+          </figure>
+        )}
       </>}
       <p role="status">{notice || (!result ? 'Preparing your file…' : '')}</p>
     </div>

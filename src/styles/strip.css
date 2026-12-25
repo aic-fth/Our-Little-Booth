@@ -77,6 +77,9 @@ html:has(.large-print[open]) { overflow: hidden; }
 .studio > .edition-tabs:not(.output-tabs) button { flex: 1; min-height: 4.1rem; }
 .studio-tools .lead-options { margin-bottom: .75rem; }
 .studio-tools .strip-links { margin-top: 1rem; border-top: 1px solid var(--color-line); padding-top: .5rem; }
+.save-fallback { margin: .75rem 0 0; text-align: center; }
+.save-fallback img { width: min(100%, 14rem); height: auto; margin: 0 auto .4rem; border-radius: .65rem; border: 1px solid var(--color-line); }
+.save-fallback figcaption { font-size: .82rem; color: var(--color-dark); }
 .studio-tools :is(button,a,summary,label) { cursor: pointer; min-height: 44px; }
 .redo-title, .strip-links { justify-content: space-between; }
 .redo-title { margin: .75rem 0 .35rem; }

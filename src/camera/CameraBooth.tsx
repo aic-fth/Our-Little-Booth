@@ -154,7 +154,14 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
   }, [])
   useEffect(() => {
     if (phase === 'ready') startButton.current?.focus({ preventScroll: true })
-  }, [phase])
+    if (phase === 'countdown' && window.matchMedia('(max-width: 47.99rem)').matches) {
+      const box = video.current?.closest('.cabinet')
+      if (box) {
+        const rect = box.getBoundingClientRect()
+        if (rect.top < 0 || rect.bottom > window.innerHeight) box.scrollIntoView({ block: 'nearest' })
+      }
+    }
+  }, [phase, video])
 
   return (
     <section className={christmas ? "booth-room wrap winter-room" : "booth-room wrap"}>
@@ -223,7 +230,7 @@ function CameraTurn({ session, update, design, setDesign, capture, second, partn
                 {c.wide ? 'Wide on' : 'Wide'}
               </button>
             </div>}
-            {phase === 'countdown' && <span className="count" role="timer" aria-live="polite">{c.seconds}</span>}
+            {phase === 'countdown' && <span key={c.seconds} className="count" role="timer" aria-live="polite">{c.seconds}</span>}
             {phase === 'capturing' && <span className="caught" role="status">Captured ♡</span>}
           </div>
           </div>

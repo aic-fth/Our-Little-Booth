@@ -79,7 +79,7 @@
 @media(prefers-reduced-motion:no-preference) {
   .curtain { transition: transform .65s cubic-bezier(.42,0,.18,1); }
   .proof-cell img { animation: develop .75s ease-out; }
-  .cabinet .count { animation: tick 1s ease-out infinite; }
+  .cabinet .count { animation: tick .35s ease-out; }
 }
 @keyframes develop { from { opacity: 0; } }
 @keyframes tick { from { scale: 1.12; } 30%, to { scale: 1; } }

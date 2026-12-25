@@ -185,7 +185,11 @@ export function useCaptureSession(session: Session, count: 1 | 3 | 4, preset?: s
         if (sound && audio.current?.state === 'running') {
           try { shutter(audio.current) } catch { setSound(false) }
         }
-        if (player.paused) await player.play().catch(() => undefined)
+        if (player.paused || player.readyState < 2) {
+          await player.play().catch(() => undefined)
+          await wait(50, signal)
+          if (signal.aborted) return
+        }
         const blob = await captureFrame(player, mirrored, session.filter, wide)
         if (signal.aborted) return
         await wait(280, signal)

@@ -58,11 +58,15 @@ export async function captureFrame(video: HTMLVideoElement, mirrored: boolean, f
     const cw = width / cover, ch = height / cover
     ctx.fillStyle = '#e8e6e3'
     ctx.fillRect(0, 0, width, height)
-    if (native) {
-      ctx.save()
-      ctx.filter = `blur(28px) brightness(.96)${css !== 'none' ? ' ' + css : ''}`
-      ctx.drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, -48, -48, width + 96, height + 96)
-      ctx.restore()
+    // Downscale into a tiny canvas for an instant soft edge fill instead of a full-frame CPU blur.
+    const bg = document.createElement('canvas')
+    bg.width = 48
+    bg.height = 36
+    const bctx = bg.getContext('2d', { alpha: false })
+    if (bctx) {
+      if (native) bctx.filter = `brightness(.96)${css !== 'none' ? ' ' + css : ''}`
+      bctx.drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, bg.width, bg.height)
+      ctx.drawImage(bg, -24, -24, width + 48, height + 48)
     }
     const fit = Math.min(width / w, height / h)
     const dw = w * fit, dh = h * fit

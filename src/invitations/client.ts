@@ -11,7 +11,7 @@ async function connect() {
   if (!enabled || !key.startsWith('sb_publishable_')) throw new Error('Missing configuration')
   const { createClient } = await import('@supabase/supabase-js')
   client ??= createClient(endpoint, key, {
-    auth: { persistSession: false, detectSessionInUrl: false },
+    auth: { persistSession: true, detectSessionInUrl: false },
   })
   const { data, error } = await client.auth.getSession()
   if (error) throw error

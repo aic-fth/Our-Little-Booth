@@ -84,7 +84,7 @@ export function CameraBooth({ session, update, pairInvite }: Props) {
         <Decor kind="snowman" />
       </div>}
       <LeaveWarning dirty={first.dirty || second.dirty} />
-      {finished ? <PhotostripEditor pair={pair} photos={combined} retake={retake} design={design} setDesign={setDesign} />
+      {finished ? <PhotostripEditor pair={pair} canRetakeFirst={!pairInvite} photos={combined} retake={retake} design={design} setDesign={setDesign} />
         : handoff ? (
           <section className="handoff wrap">
             <PhotoStrip design={design} session={session} captures={first.photos.flatMap(url => [url, ''])} />

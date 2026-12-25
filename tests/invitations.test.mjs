@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite'
 async function setupDatabase(t, includePairMigration = false) {
   const db = new PGlite()
   t.after(() => db.close())
-  const host = randomUUID(), guest = randomUUID(), other = randomUUID()
+  const host = randomUUID(), guest = randomUUID(), other = randomUUID(), third = randomUUID(), fourth = randomUUID()
   await db.exec(`
     create role anon;
     create role authenticated;
@@ -16,16 +16,18 @@ async function setupDatabase(t, includePairMigration = false) {
     create table auth.users(id uuid primary key);
     create function auth.uid() returns uuid language sql as
       'select current_setting(''request.jwt.claim.sub'', true)::uuid';
-    insert into auth.users values ('${host}'), ('${guest}'), ('${other}');
+    insert into auth.users values ('${host}'), ('${guest}'), ('${other}'), ('${third}'), ('${fourth}');
   `)
   await db.exec(await readFile(new URL('../supabase/migrations/202612140001_private_invitations.sql', import.meta.url), 'utf8'))
   if (includePairMigration) {
     await db.exec(await readFile(new URL('../supabase/migrations/202612240001_together_apart_links.sql', import.meta.url), 'utf8'))
+    await db.exec(await readFile(new URL('../supabase/migrations/202612250001_unlimited_invites.sql', import.meta.url), 'utf8'))
+    await db.exec(await readFile(new URL('../supabase/migrations/202612250002_pair_invite_three_uses.sql', import.meta.url), 'utf8'))
   }
   const value = async (sql, args = []) => (await db.query(sql, args)).rows[0].v
   const login = async id => db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`)
   const token = () => randomBytes(32).toString('hex')
-  return { db, host, guest, other, value, login, token }
+  return { db, host, guest, other, third, fourth, value, login, token }
 }
 
 test('private invitation lifecycle and privileges', async t => {
@@ -65,12 +67,11 @@ test('private invitation lifecycle and privileges', async t => {
   assert.equal(await claim(expired), null)
   await login(host)
   assert.equal(await status(old.id), 'unavailable')
-  for (let i = 0; i < 10; i++) await create(token())
-  await assert.rejects(create(token()), /limit reached/)
+  for (let i = 0; i < 12; i++) assert.ok((await create(token())).id)
 })
 
 test('pair invitation with photos lifecycle and validation', async t => {
-  const { db, host, guest, other, value, login, token } = await setupDatabase(t, true)
+  const { db, host, guest, other, third, fourth, value, login, token } = await setupDatabase(t, true)
   const hash = secret => createHash('sha256').update(secret).digest('hex')
   const seq = ['Freestyle', 'Freestyle', 'Freestyle', 'Freestyle']
   const sample = 'data:image/jpeg;base64,/9j/4AAQSkZJRg=='
@@ -92,13 +93,13 @@ test('pair invitation with photos lifecycle and validation', async t => {
   await assert.rejects(createPair(token(), 'BadLayout', [sample, sample, sample, sample]), /check constraint/)
 
   const secret = token()
-  const { id } = await createPair(secret, 'Strip', [sample, sample, sample, sample], 'Vintage Film', 'Surprise Reveal')
+  const { id, expires } = await createPair(secret, 'Strip', [sample, sample, sample, sample], 'Vintage Film', 'Surprise Reveal')
+  const ttlHours = (Date.parse(expires) - Date.now()) / 3_600_000
+  assert.ok(ttlHours > 23.9 && ttlHours < 24.1, `expected ~24h TTL, got ${ttlHours}h`)
   assert.equal(await status(id), 'pending')
   assert.equal(await claim(secret), null)
 
-  await login(guest)
-  const claimed = await claim(secret)
-  assert.deepEqual(claimed, {
+  const expectedPayload = {
     id,
     countdown: 5,
     pose: 'Freestyle',
@@ -107,9 +108,25 @@ test('pair invitation with photos lifecycle and validation', async t => {
     reveal: 'Surprise Reveal',
     sequence: seq,
     photos: [sample, sample, sample, sample],
-  })
+  }
+
+  await login(guest)
+  assert.deepEqual(await claim(secret), expectedPayload)
+  assert.deepEqual(await claim(secret), expectedPayload)
+
+  await login(host)
+  assert.equal(await status(id), 'pending')
 
   await login(other)
+  assert.deepEqual(await claim(secret), expectedPayload)
+
+  await login(host)
+  assert.equal(await status(id), 'pending')
+
+  await login(third)
+  assert.deepEqual(await claim(secret), expectedPayload)
+
+  await login(fourth)
   assert.equal(await claim(secret), null)
 
   await login(host)
@@ -118,4 +135,9 @@ test('pair invitation with photos lifecycle and validation', async t => {
 
   await login(guest)
   assert.equal(await claim(secret), null)
+
+  await login(host)
+  for (let i = 0; i < 12; i++) {
+    assert.ok((await createPair(token(), 'Polaroid', [sample])).id)
+  }
 })

@@ -18,7 +18,9 @@ export function InvitationPanel({ session, layout, photos }: Props) {
 
   useEffect(() => {
     if (!invite) return
-    const timer = window.setTimeout(() => setStatus('unavailable'), Math.max(0, Date.parse(invite.expires) - Date.now()))
+    const remaining = Date.parse(invite.expires) - Date.now()
+    if (remaining <= 0 || remaining > 2_147_483_647) return
+    const timer = window.setTimeout(() => setStatus('unavailable'), remaining)
     return () => clearTimeout(timer)
   }, [invite])
 
@@ -89,7 +91,7 @@ export function InvitationPanel({ session, layout, photos }: Props) {
   return (
     <div className="invite-panel">
       <p className="invite-title"><Link2 size={17} aria-hidden="true" />Send this link to person 2</p>
-      <p className="invite-note">Stores your photo privately for 24 hours so person 2 can take their turn and complete the strip.</p>
+      <p className="invite-note">Stores your photo privately for 24 hours so person 2 can take their turn and complete the strip (up to 3 opens).</p>
       {active ? (
         status === 'pending' ? <>
           <div className="invite-link-row">
@@ -106,7 +108,7 @@ export function InvitationPanel({ session, layout, photos }: Props) {
           </div>
         </> : (
           <div className="invite-actions">
-            <p role="status"><strong>Person 2 opened the link.</strong></p>
+            <p role="status"><strong>All 3 link opens have been used.</strong></p>
             <button disabled={busy} onClick={() => perform('revoke')}>Revoke link</button>
           </div>
         )

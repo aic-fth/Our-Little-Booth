@@ -25,7 +25,7 @@ export function InvitePage() {
         }
         setAccepted(result)
         void navigate('/invite', { replace: true })
-      } else setError('This invitation is expired, already claimed, revoked or unavailable.')
+      } else setError('This invitation is expired, reached its 3-use limit, revoked or unavailable.')
     } catch {
       setError('Could not reach the invitation service. Try again later.')
     } finally {

@@ -24,7 +24,7 @@ export function HomePage({ issue, setIssue }: { issue: number; setIssue: (issue:
           <div className="cover-start">
             <div className="mode-links">
               <Link className="action" to={'/booth?mode=solo' + query}><Camera size={19} />Solo Booth<small>One person</small></Link>
-              <Link className="outline-link" to={'/booth?mode=together' + query}>Together Apart <ArrowUpRight size={18} /><small>Take turns on one device</small></Link>
+              <Link className="outline-link" to={'/booth?mode=together' + query}>Together Apart <ArrowUpRight size={18} /><small>Send a link or take turns</small></Link>
             </div>
             <p className="hint">No account needed. You can edit your cover after taking photos.</p>
             <div className="edition-tabs" role="group" aria-label="Cover edition">

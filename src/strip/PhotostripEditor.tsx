@@ -118,13 +118,14 @@ function Controls({ design, change }: { design: Design; change: (d: Design) => v
 
 type Props = {
   pair: boolean
+  canRetakeFirst?: boolean
   photos: string[]
   design: Design
   setDesign: (design: Design) => void
   retake: (column: number, index?: number) => void
 }
 
-export function PhotostripEditor({ pair, photos, design, setDesign, retake }: Props) {
+export function PhotostripEditor({ pair, canRetakeFirst = true, photos, design, setDesign, retake }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const [images, setImages] = useState<HTMLImageElement[]>()
@@ -264,7 +265,7 @@ export function PhotostripEditor({ pair, photos, design, setDesign, retake }: Pr
               </fieldset>
             )}
             <div className="redo">
-              {(pair ? [1] : [0]).map(column => (
+              {(pair ? (canRetakeFirst ? [0, 1] : [1]) : [0]).map(column => (
                 <div key={column}>
                   <div className="redo-title">
                     <h2>{pair ? 'Person ' + (column + 1) : 'Retake a photo'}</h2>

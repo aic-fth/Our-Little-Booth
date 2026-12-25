@@ -91,7 +91,7 @@ export function InvitationPanel({ session, layout, photos }: Props) {
   return (
     <div className="invite-panel">
       <p className="invite-title"><Link2 size={17} aria-hidden="true" />Send this link to person 2</p>
-      <p className="invite-note">Saves your photo privately for 2 hours so they can open it anytime until it expires (you can revoke it early). To test it yourself, use an incognito window or another device.</p>
+      <p className="invite-note">Saves your photo privately for 2 hours. Anyone with this link — including you on this browser — can open it anytime until it expires or you revoke it.</p>
       {active ? (
         status === 'pending' ? <>
           <div className="invite-link-row">

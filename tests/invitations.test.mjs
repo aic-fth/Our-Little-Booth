@@ -24,6 +24,7 @@ async function setupDatabase(t, includePairMigration = false) {
     await db.exec(await readFile(new URL('../supabase/migrations/202612250001_unlimited_invites.sql', import.meta.url), 'utf8'))
     await db.exec(await readFile(new URL('../supabase/migrations/202612250002_pair_invite_three_uses.sql', import.meta.url), 'utf8'))
     await db.exec(await readFile(new URL('../supabase/migrations/202612250003_pair_invite_two_hour_window.sql', import.meta.url), 'utf8'))
+    await db.exec(await readFile(new URL('../supabase/migrations/202612250004_pair_invite_allow_host.sql', import.meta.url), 'utf8'))
   }
   const value = async (sql, args = []) => (await db.query(sql, args)).rows[0].v
   const login = async id => db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`)
@@ -98,7 +99,6 @@ test('pair invitation with photos lifecycle and validation', async t => {
   const ttlHours = (Date.parse(expires) - Date.now()) / 3_600_000
   assert.ok(ttlHours > 1.9 && ttlHours < 2.1, `expected ~2h TTL, got ${ttlHours}h`)
   assert.equal(await status(id), 'pending')
-  assert.deepEqual(await claim(secret), { error: 'own_link' })
 
   const expectedPayload = {
     id,
@@ -110,6 +110,10 @@ test('pair invitation with photos lifecycle and validation', async t => {
     sequence: seq,
     photos: [sample, sample, sample, sample],
   }
+
+  // Host can open their own pair invite in the same browser without marking it accepted.
+  assert.deepEqual(await claim(secret), expectedPayload)
+  assert.equal(await status(id), 'pending')
 
   await login(guest)
   assert.deepEqual(await claim(secret), expectedPayload)

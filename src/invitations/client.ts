@@ -149,3 +149,13 @@ export async function accept(token: string): Promise<AcceptResult> {
   }
   return { pose: data.pose, countdown: data.countdown }
 }
+
+export async function submitFeedback(message: string, rating: number | null, page: string): Promise<void> {
+  const db = await connect()
+  const { error } = await db.rpc('submit_feedback', {
+    p_message: message,
+    p_rating: rating,
+    p_page: page,
+  })
+  if (error) throw error
+}

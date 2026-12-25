@@ -1,4 +1,5 @@
 import { christmas, WinterEdges } from './Christmas'
+import { FeedbackDialog } from './FeedbackDialog'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { Menu, X } from 'lucide-react'
@@ -145,7 +146,10 @@ export function PageLayout({ children }: { children: ReactNode }) {
         <footer className="landing-footer">
           <div className="wrap flex items-center justify-between gap-3">
             <small>© {new Date().getFullYear()} Our Little Booth ♡</small>
-            <a href="#top">Back to top ↑</a>
+            <div className="flex items-center gap-4">
+              <FeedbackDialog />
+              <a href="#top">Back to top ↑</a>
+            </div>
           </div>
         </footer>
       )}

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { Cover, Editions } from './Cover'
 import { editionIndex, editions } from './editions'
 import { Flipbook } from '../components/Flipbook'
+import { FeedbackDialog } from '../components/FeedbackDialog'
 import { captureCount, geometry } from './layouts'
 import { LayoutPicker } from './LayoutPicker'
 import { Download, ZoomIn, Printer, RefreshCw, RotateCcw, Share2 } from 'lucide-react'
@@ -292,6 +293,7 @@ export function PhotostripEditor({ pair, canRetakeFirst = true, photos, design, 
           </>}
           <div className="strip-links">
             <Link to="/#modes">Start another session</Link>
+            <FeedbackDialog />
             <Link to="/">Home</Link>
           </div>
         </div>

@@ -149,3 +149,24 @@ test('pair invitation with photos lifecycle and validation', async t => {
     assert.ok((await createPair(token(), 'Polaroid', [sample])).id)
   }
 })
+
+test('feedback submission validation, privileges, and rate limit', async t => {
+  const { db, host, value, login } = await setupDatabase(t, true)
+  await db.exec(await readFile(new URL('../supabase/migrations/202612250005_feedback.sql', import.meta.url), 'utf8'))
+  const send = (message, rating = null, page = '/') =>
+    value('select public.submit_feedback($1,$2,$3) v', [message, rating, page])
+
+  await db.exec('set role anon')
+  await assert.rejects(send('hi'), /permission denied/)
+
+  await login(host)
+  await assert.rejects(db.query('select * from booth_private.feedback'), /permission denied/)
+  await assert.rejects(send('   '), /between 1 and 1000/)
+  await assert.rejects(send('a'.repeat(1001)), /between 1 and 1000/)
+  await assert.rejects(send('nice', 6), /between 1 and 5/)
+
+  assert.ok(await send('Loved it!', 5, '/'))
+  assert.ok(await send('Works on mobile', null, '/booth'))
+  for (let i = 0; i < 3; i++) assert.ok(await send(`note ${i}`))
+  await assert.rejects(send('too fast'), /wait a few minutes/)
+})

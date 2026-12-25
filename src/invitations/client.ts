@@ -34,6 +34,8 @@ export type PairInvite = {
   photos: string[]
 }
 export type Accepted = Pick<Session, 'pose' | 'countdown'> | PairInvite
+export type AcceptError = 'own_link' | 'expired' | 'revoked' | 'used' | 'unavailable'
+export type AcceptResult = Accepted | { error: AcceptError }
 
 const maxPhotoPayloadBytes = 1_900_000
 
@@ -122,13 +124,19 @@ export function isPairInvite(value: unknown): value is PairInvite {
   return Array.isArray(v.photos) && v.photos.length === expected && v.photos.every(isSafeImageDataUrl)
 }
 
-export async function accept(token: string): Promise<Accepted | null> {
+const acceptErrors: AcceptError[] = ['own_link', 'expired', 'revoked', 'used', 'unavailable']
+
+export async function accept(token: string): Promise<AcceptResult> {
   const db = await connect()
   const { data, error } = await db.rpc('accept_booth_invite', { p_token: token })
   if (error) throw error
-  if (!data || !times.includes(data.countdown) || !styles.includes(data.pose)) return null
+  if (!data || typeof data !== 'object') return { error: 'unavailable' }
+  if ('error' in data) {
+    return { error: acceptErrors.includes(data.error) ? data.error : 'unavailable' }
+  }
+  if (!times.includes(data.countdown) || !styles.includes(data.pose)) return { error: 'unavailable' }
   if ('photos' in data) {
-    if (!isPairInvite(data)) return null
+    if (!isPairInvite(data)) return { error: 'unavailable' }
     return {
       pose: data.pose,
       countdown: data.countdown,

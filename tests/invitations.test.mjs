@@ -23,6 +23,7 @@ async function setupDatabase(t, includePairMigration = false) {
     await db.exec(await readFile(new URL('../supabase/migrations/202612240001_together_apart_links.sql', import.meta.url), 'utf8'))
     await db.exec(await readFile(new URL('../supabase/migrations/202612250001_unlimited_invites.sql', import.meta.url), 'utf8'))
     await db.exec(await readFile(new URL('../supabase/migrations/202612250002_pair_invite_three_uses.sql', import.meta.url), 'utf8'))
+    await db.exec(await readFile(new URL('../supabase/migrations/202612250003_pair_invite_two_hour_window.sql', import.meta.url), 'utf8'))
   }
   const value = async (sql, args = []) => (await db.query(sql, args)).rows[0].v
   const login = async id => db.exec(`set role authenticated; set request.jwt.claim.sub = '${id}'`)
@@ -45,26 +46,26 @@ test('private invitation lifecycle and privileges', async t => {
   await assert.rejects(create(secret, 9), /check constraint/)
   const { id } = await create(secret)
   assert.equal(await status(id), 'pending')
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), { error: 'own_link' })
   await login(guest)
   assert.equal(await status(id, true), 'unavailable')
-  assert.equal(await claim(token()), null)
+  assert.deepEqual(await claim(token()), { error: 'unavailable' })
   const result = { id, countdown: 5, pose: 'Freestyle' }
   assert.deepEqual(await claim(secret), result)
   assert.deepEqual(await claim(secret), result)
   await login(other)
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), { error: 'used' })
   await login(host)
   assert.equal(await status(id), 'accepted')
   assert.equal(await status(id, true), 'revoked')
   await login(guest)
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), { error: 'revoked' })
   await login(host)
   const expired = token()
   const old = await create(expired)
   await db.exec("reset role; update booth_private.invitations set expires_at = now() - interval '1 second'")
   await login(other)
-  assert.equal(await claim(expired), null)
+  assert.deepEqual(await claim(expired), { error: 'expired' })
   await login(host)
   assert.equal(await status(old.id), 'unavailable')
   for (let i = 0; i < 12; i++) assert.ok((await create(token())).id)
@@ -95,9 +96,9 @@ test('pair invitation with photos lifecycle and validation', async t => {
   const secret = token()
   const { id, expires } = await createPair(secret, 'Strip', [sample, sample, sample, sample], 'Vintage Film', 'Surprise Reveal')
   const ttlHours = (Date.parse(expires) - Date.now()) / 3_600_000
-  assert.ok(ttlHours > 23.9 && ttlHours < 24.1, `expected ~24h TTL, got ${ttlHours}h`)
+  assert.ok(ttlHours > 1.9 && ttlHours < 2.1, `expected ~2h TTL, got ${ttlHours}h`)
   assert.equal(await status(id), 'pending')
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), { error: 'own_link' })
 
   const expectedPayload = {
     id,
@@ -115,26 +116,29 @@ test('pair invitation with photos lifecycle and validation', async t => {
   assert.deepEqual(await claim(secret), expectedPayload)
 
   await login(host)
-  assert.equal(await status(id), 'pending')
+  assert.equal(await status(id), 'accepted')
 
   await login(other)
   assert.deepEqual(await claim(secret), expectedPayload)
-
-  await login(host)
-  assert.equal(await status(id), 'pending')
 
   await login(third)
   assert.deepEqual(await claim(secret), expectedPayload)
 
   await login(fourth)
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), expectedPayload)
 
   await login(host)
-  assert.equal(await status(id), 'accepted')
   assert.equal(await status(id, true), 'revoked')
 
   await login(guest)
-  assert.equal(await claim(secret), null)
+  assert.deepEqual(await claim(secret), { error: 'revoked' })
+
+  const expiredSecret = token()
+  await login(host)
+  await createPair(expiredSecret, 'Polaroid', [sample])
+  await db.exec("reset role; update booth_private.invitations set expires_at = now() - interval '1 second' where token_hash = sha256(convert_to('" + expiredSecret + "', 'UTF8'))")
+  await login(guest)
+  assert.deepEqual(await claim(expiredSecret), { error: 'expired' })
 
   await login(host)
   for (let i = 0; i < 12; i++) {
